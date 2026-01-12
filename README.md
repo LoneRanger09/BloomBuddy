@@ -1,97 +1,128 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BloomBuddy — Your gentle cycle & mood buddy
 
-# Getting Started
+BloomBuddy is a small, privacy‑first React app that helps teens gently track periods, moods, and journal entries. Everything stays on the device — no accounts, no cloud.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## ✨ Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Welcome screen** – soft introduction to BloomBuddy.
+- **Home page**
+	- Quick mood check with emojis.
+	- Daily affirmation based on your chosen mood.
+	- Simple cycle card showing current cycle day (if tracking is set up).
+	- Gentle daily tip based on where you are in your cycle.
+	- Optional soft reminder when the next period might be close.
+- **Period Tracking**
+	- Save period start date and flow (light/medium/heavy).
+	- Simple history of recent periods.
+	- Soft “next period (guess)” date (non‑medical, just a helper).
+- **Mood / Comfort Zone**
+	- 1‑minute breathing helper with a subtle animation.
+	- Mood‑based comfort message using your latest mood from Home.
+	- Links to calming playlists.
+- **Journal**
+	- Write entries with a title and content.
+	- See a list of your notes by title.
+	- Edit and delete past entries.
+	- Lock individual entries with a PIN (set in Privacy) so they can only be edited or unlocked with that PIN.
+- **Privacy**
+	- Set an app‑level PIN.
+	- Delete all BloomBuddy data stored on this device.
+	- See a list of saved journals with per‑entry download and delete actions.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## 🧱 Tech Stack
 
-# OR using Yarn
-yarn start
+- **Frontend framework:** React 18
+- **Routing:** React Router DOM
+- **Build tool / dev server:** Vite
+- **Styling:**
+	- Custom CSS with a soft, pastel theme.
+	- Tailwind CSS tooling is configured (via PostCSS) but the current UI mostly uses handcrafted CSS classes.
+- **State & storage:**
+	- React hooks (`useState`, `useEffect`).
+	- Browser `localStorage` for all app data (cycles, moods, journals, settings).
+
+Key files:
+
+- `src/main.jsx` – entry point that mounts the React app.
+- `src/App.jsx` – top‑level router and page wiring.
+- `src/pages/*.jsx` – main screens (Welcome, Home, Period, Mood, Comfort/Journal, Privacy).
+- `src/utils/storage.js` – small helper for loading/saving structured data.
+- `src/styles.css` – global styles and custom layout components.
+
+---
+
+## ▶️ Getting Started (Windows)
+
+### 1. Install Node.js
+
+Make sure you have a recent Node.js version installed (18+ works well).
+
+### 2. Install dependencies
+
+```powershell
+npm install
 ```
 
-## Step 2: Build and run your app
+### 3. Run the dev server
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```powershell
+npm run dev
 ```
 
-### iOS
+Then open the URL shown in the terminal (usually `http://localhost:5173`).
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### 4. Build for production
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```powershell
+npm run build
 ```
 
-Then, and every time you update your native dependencies, run:
+To preview the production build locally:
 
-```sh
-bundle exec pod install
+```powershell
+npm run preview
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+---
 
-```sh
-# Using npm
-npm run ios
+## 🔐 Data & Privacy
 
-# OR using Yarn
-yarn ios
-```
+- All data is stored in the browser’s `localStorage` only.
+- There is **no login**, **no server**, and **no cloud sync**.
+- If you clear your browser storage or uninstall a wrapped APK later, your data will be removed from that device.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Main storage keys used:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+- `bloombuddy_period_v1` – latest period tracking values for the Period page.
+- `bloombuddy_cycles_v1` – simple history of period starts for gentle cycle insights.
+- `bloombuddy_last_mood_v1` – the last mood chosen on the Home page.
+- `bloombuddy_moods_v1` – small mood history for weekly summaries.
+- `bloombuddy_journal_last` – last journal entry text.
+- `bloombuddy_journals_v1` – full list of journal entries (title, text, timestamps, lock flag).
+- `bloombuddy_pin_v1` – app PIN used for Privacy and locked journals.
 
-## Step 3: Modify your app
+You can wipe everything any time from the **Privacy** page using “Delete My Data”.
 
-Now that you have successfully run the app, let's make changes!
+---
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## 🧭 How to Use the App
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+1. **Start at Welcome** – tap “Let’s start” to go to Home.
+2. **Log your mood** on Home – pick an emoji; this saves your mood and shows a kind affirmation.
+3. **Track your period** on the Period page – set your period start date and flow, then Save.
+4. **Write in your journal** on the Journal page – add a title + note, tap Save. Use the list to edit, delete, lock, or unlock entries.
+5. **Relax in Comfort Zone** – use breathing help or playlists when you need a calm moment.
+6. **Control your privacy** on the Privacy page – set a PIN, manage data, and optionally download or delete journal files.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+## 📱 Future Ideas
 
-You've successfully run and modified your React Native App. :partying_face:
+- Wrap the app as a mobile app (Android) using Capacitor.
+- Optional, respectful AI helpers for soft mood summaries and cycle insights (non‑diagnostic).
 
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+If you’d like, I can next add a short “For parents/guardians” note explaining that BloomBuddy is not a medical tool and is designed only for gentle tracking and reassurance.
