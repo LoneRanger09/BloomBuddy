@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import BottomNav from '../components/BottomNav'
+import TeddyHug from '../components/TeddyHug'
+import { getRandomHugMessage } from '../utils/hugs'
 
 const APP_DATA_KEY = 'bloombuddy_data_v1'
 const JOURNAL_KEY = 'bloombuddy_journal_last'
 const JOURNALS_KEY = 'bloombuddy_journals_v1'
 const PIN_KEY = 'bloombuddy_pin_v1'
+const LAST_MOOD_KEY = 'bloombuddy_last_mood_v1'
+const MOOD_HISTORY_KEY = 'bloombuddy_moods_v1'
+const PERIOD_STORAGE_KEY = 'bloombuddy_period_v1'
+const CYCLES_KEY = 'bloombuddy_cycles_v1'
 
 export default function Privacy(){
   const [hasPin, setHasPin] = useState(false)
   const [pinStatus, setPinStatus] = useState('')
   const [deleteStatus, setDeleteStatus] = useState('')
   const [hugMessage, setHugMessage] = useState('')
+  const [showTeddy, setShowTeddy] = useState(false)
   const [journals, setJournals] = useState([])
 
   useEffect(() => {
@@ -130,10 +137,12 @@ export default function Privacy(){
   }
 
   function handleHug(){
-    showTimedMessage(
-      setHugMessage,
-      "You're doing your best. Here's a warm hug from me 💗"
-    )
+    setHugMessage(getRandomHugMessage())
+    setShowTeddy(true)
+    setTimeout(() => {
+      setHugMessage('')
+      setShowTeddy(false)
+    }, 6000)
   }
 
   return (
@@ -247,24 +256,22 @@ export default function Privacy(){
           <div className="privacy-hug-text">
             <p className="privacy-hug-title">Privacy</p>
             <p>You're doing your best.</p>
-            <p>Here's a warm hug from me 💗</p>
+            <p>Every body is different, and that’s okay 💗</p>
           </div>
           <div className="privacy-hug-side">
             <span className="privacy-hug-emoji">🧸</span>
-            <button
-              type="button"
-              className="privacy-secondary-btn"
-              onClick={handleHug}
-            >
-              <span className="privacy-secondary-heart">💗</span>
-              <span>Get a Hug</span>
-            </button>
           </div>
         </section>
 
         {hugMessage && (
           <p className="privacy-hug-message">{hugMessage}</p>
         )}
+
+        <TeddyHug
+          visible={showTeddy}
+          onClose={() => setShowTeddy(false)}
+          message={hugMessage}
+        />
 
         <BottomNav />
       </div>

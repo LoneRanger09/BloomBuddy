@@ -125,4 +125,30 @@ You can wipe everything any time from the **Privacy** page using “Delete My Da
 - Wrap the app as a mobile app (Android) using Capacitor.
 - Optional, respectful AI helpers for soft mood summaries and cycle insights (non‑diagnostic).
 
+---
+
+## 🧠 AI Configuration
+
+BloomBuddy supports both cloud-based AI (Google Gemini) and self-hosted AI (e.g., Ollama).
+
+### Option 1: Google Gemini (Cloud)
+1. Get an API key from [Google AI Studio](https://aistudio.google.com/).
+2. Create/Edit `.env` file in the root directory.
+3. Add:
+   ```env
+   VITE_AI_PROVIDER=gemini
+   VITE_BLOOM_AI_KEY=your_gemini_key_here
+   ```
+
+### Option 2: Self-Hosted (Ollama)
+1. Download and install [Ollama](https://ollama.com/).
+2. Run a model in your terminal: `ollama run llama3` (or `mistral`, `gemma`).
+3. Update `.env`:
+   ```env
+   VITE_AI_PROVIDER=ollama
+   VITE_BLOOM_AI_ENDPOINT=http://localhost:11434/v1
+   VITE_BLOOM_AI_MODEL=llama3
+   # No key needed for local Ollama
+   ```
+
 If you’d like, I can next add a short “For parents/guardians” note explaining that BloomBuddy is not a medical tool and is designed only for gentle tracking and reassurance.

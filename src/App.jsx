@@ -7,6 +7,7 @@ import Period from "./pages/Period";
 import Mood from "./pages/Mood";
 import Comfort from "./pages/Comfort";
 import Privacy from "./pages/Privacy";
+import AI from "./pages/AI";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/mood" element={<Mood />} />
         <Route path="/comfort" element={<Comfort />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/ai" element={<AI />} />
       </Routes>
     </BrowserRouter>
   );

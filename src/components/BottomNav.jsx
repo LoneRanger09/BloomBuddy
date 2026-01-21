@@ -12,6 +12,8 @@ export default function BottomNav(){
     active = "mood"
   } else if (path.startsWith("/comfort")) {
     active = "journal"
+  } else if (path.startsWith("/ai")) {
+    active = "ai"
   } else if (path.startsWith("/privacy")) {
     active = "privacy"
   } else if (path === "/" || path.startsWith("/home") || path.startsWith("/period")) {
@@ -38,6 +40,14 @@ export default function BottomNav(){
       </button>
       <button
         type="button"
+        onClick={() => navigate("/ai")}
+        className={active === "ai" ? "nav-item nav-item-active" : "nav-item"}
+      >
+        <span className="nav-emoji">💜</span>
+        <span className="nav-label">Bloom AI</span>
+      </button>
+      <button
+        type="button"
         onClick={() => navigate("/comfort")}
         className={active === "journal" ? "nav-item nav-item-active" : "nav-item"}
       >
@@ -55,3 +65,4 @@ export default function BottomNav(){
     </nav>
   )
 }
+

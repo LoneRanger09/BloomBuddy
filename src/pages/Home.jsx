@@ -14,12 +14,30 @@ const MOOD_AFFIRMATIONS = {
   calm: "Staying gentle and steady is a strength 🌸",
 };
 
+const DAILY_KIND_TIPS = [
+  "Take it easy today 💗",
+  "Tiny breaks still count as self‑care 🌸",
+  "Drink some water and unclench your shoulders 💧",
+  "You don't have to finish everything at once 💕",
+  "Slow days are allowed. You're still enough 💜",
+  "Step outside for a few breaths of fresh air 🌿",
+  "Stretch your body for a moment. It deserves kindness 🦋",
+];
+
+const PERIOD_DAY_MESSAGES = [
+  "Ooh, you’re having your period today. Your body is working hard—go gently and surround yourself with softness and kindness 💗",
+  "Hi soft soul, it’s a period day. Warm drinks, cozy clothes, and zero pressure are more than enough today 💕",
+  "Period days can feel heavy. You’re still brave and worthy of every bit of comfort and rest 💜",
+  "Your body is doing so much right now. It’s okay to slow down and treat yourself with extra tenderness today 🌸",
+];
+
 function Home() {
   const navigate = useNavigate();
   const [selectedMood, setSelectedMood] = useState(null);
   const [affirmation, setAffirmation] = useState("");
   const [cycleDay, setCycleDay] = useState(null);
   const [dailyTip, setDailyTip] = useState("Take it easy today 💗");
+  const [periodMessage, setPeriodMessage] = useState("");
   const [moodSummary, setMoodSummary] = useState("");
   const [reminderText, setReminderText] = useState("");
 
@@ -39,6 +57,12 @@ function Home() {
 
     return () => clearTimeout(timer);
   }, [selectedMood, navigate]);
+
+  // Random gentle daily tip on load
+  useEffect(() => {
+    const index = Math.floor(Math.random() * DAILY_KIND_TIPS.length);
+    setDailyTip(DAILY_KIND_TIPS[index]);
+  }, []);
 
   // Load last saved mood to show a gentle daily affirmation
   useEffect(() => {
@@ -130,12 +154,17 @@ function Home() {
       if (diffDays < 0) return;
 
       const dayNumber = diffDays + 1;
-      setCycleDay(dayNumber);
-
       const dayInCycle = ((dayNumber - 1) % 28) + 1;
+      setCycleDay(dayInCycle);
       let tip;
+      let periodMsg = "";
       if (dayInCycle <= 5) {
         tip = "Period days: warm drinks, soft clothes, and extra rest 💗";
+
+        if (PERIOD_DAY_MESSAGES.length > 0) {
+          const index = Math.floor(Math.random() * PERIOD_DAY_MESSAGES.length);
+          periodMsg = PERIOD_DAY_MESSAGES[index];
+        }
       } else if (dayInCycle <= 13) {
         tip = "Rising-energy days: plan something gentle that makes you smile 🌸";
       } else if (dayInCycle <= 16) {
@@ -144,6 +173,7 @@ function Home() {
         tip = "Cozy pre-period days: slow down and be extra kind to yourself 💜";
       }
       setDailyTip(tip);
+      setPeriodMessage(periodMsg);
     } catch (e) {
       // ignore
     }
@@ -214,7 +244,7 @@ function Home() {
               </p>
               <p className="cycle-subtitle">
                 {cycleDay
-                  ? "You’re doing great 💕"
+                  ? periodMessage || "You’re doing great 💕"
                   : "Tap to start tracking your cycle 💕"}
               </p>
             </div>

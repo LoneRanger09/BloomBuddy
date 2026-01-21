@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">bloombuddy</string>
+    <string name="title_activity_main">bloombuddy</string>
+    <string name="package_name">com.yourname.bloombuddy</string>
+    <string name="custom_url_scheme">com.yourname.bloombuddy</string>
+</resources>
