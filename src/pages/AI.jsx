@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import BottomNav from "../components/BottomNav";
 import { getBloomAIResponse } from "../utils/aiClient";
+import { checkAndUnlockBadge } from "../utils/gamification";
 
 const AI = () => {
   const [messages, setMessages] = useState([
@@ -29,6 +30,9 @@ const AI = () => {
 
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
+
+    // Gamification: "BFF Energy" badge check
+    checkAndUnlockBadge('chat');
 
     // Add user message
     const userMessage = {

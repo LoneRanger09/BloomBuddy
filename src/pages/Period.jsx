@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "../components/BottomNav";
 import heartImg from "../assets/icons/heart.png";
+import { checkAndUnlockBadge } from "../utils/gamification";
 
 const STORAGE_KEY = "bloombuddy_period_v1";
 const HISTORY_KEY = "bloombuddy_cycles_v1";
@@ -20,7 +21,7 @@ export default function Period() {
   const navigate = useNavigate();
 
   const [startDate, setStartDate] = useState("");
-  const [flowType, setFlowType] = useState("medium");
+  const [painLevel, setPainLevel] = useState(null);
   const [saved, setSaved] = useState(false);
   const [history, setHistory] = useState([]);
   const [nextPeriodDate, setNextPeriodDate] = useState(null);
@@ -28,11 +29,24 @@ export default function Period() {
   const [irregularMessage, setIrregularMessage] = useState("");
   const [summary, setSummary] = useState(null);
 
-  const flows = [
-    { id: "light", label: "Light", emoji: "🌸" },
-    { id: "medium", label: "Medium", emoji: "🌷" },
-    { id: "heavy", label: "Heavy", emoji: "🌹" },
-  ];
+  const PAIN_TIPS = {
+    mild: [
+      "Try some deep, slow breathing (4 counts in, 4 out) 🌬️",
+      "Hydrate yourself with water 💧",
+      "Maybe a gentle stretch for your back? 🧘‍♀️"
+    ],
+    medium: [
+      "Hot water bottle or heating pad is your friend 🔥",
+      "Gentle stretches only—don't push it",
+      "Sip some warm tea or water 🍵",
+    ],
+    severe: [
+      "Lie down and close your eyes. Rest is essential 🛌",
+      "Focus on your breathing. In... and out...",
+      "Please don't do chores right now. Just rest.",
+      "“Rest is okay.” You are doing enough just by being here 💜"
+    ]
+  };
 
   const computeInsights = (cycles) => {
     if (!Array.isArray(cycles) || cycles.length === 0) {
@@ -109,7 +123,6 @@ export default function Period() {
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed.startDate) setStartDate(parsed.startDate);
-      if (parsed.flowType) setFlowType(parsed.flowType);
       setSaved(false);
     } catch (e) {
       console.error("Failed to load period data", e);
@@ -130,12 +143,12 @@ export default function Period() {
   }, []);
 
   function handleSave() {
-    if (!startDate || !flowType) {
+    if (!startDate) {
       setSaved(false);
       return;
     }
 
-    const payload = { startDate, flowType };
+    const payload = { startDate };
 
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -149,14 +162,22 @@ export default function Period() {
       if (!Array.isArray(list)) list = [];
 
       if (list.length > 0 && list[list.length - 1].startDate === startDate) {
-        list[list.length - 1] = { ...list[list.length - 1], flowType };
+        // Just updating the latest entry for consistency if user re-saves same day
+        // Keep existing props if any
+        list[list.length - 1] = { ...list[list.length - 1] };
       } else {
-        list.push({ startDate, flowType });
+        list.push({ startDate });
       }
 
       window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
       setHistory(list);
       computeInsights(list);
+
+      // Check Gamification
+      const b = checkAndUnlockBadge("cycle_logged");
+      if (b) {
+        alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
+      }
     } catch (e) {
       // ignore history errors
     }
@@ -202,30 +223,6 @@ export default function Period() {
             </div>
           </div>
 
-          <div className="period-field-section">
-            <p className="period-field-label">Flow Type</p>
-            <div className="period-flow-row">
-              {flows.map((flow) => (
-                <button
-                  key={flow.id}
-                  type="button"
-                  className={
-                    flowType === flow.id
-                      ? "period-flow-pill period-flow-pill-selected"
-                      : "period-flow-pill"
-                  }
-                  onClick={() => {
-                    setFlowType(flow.id);
-                    setSaved(false);
-                  }}
-                >
-                  <span className="period-flow-emoji">{flow.emoji}</span>
-                  <span className="period-flow-label">{flow.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           <button
             type="button"
             className="period-save-btn"
@@ -234,6 +231,77 @@ export default function Period() {
             <span className="period-save-heart">💗</span>
             <span>Save</span>
           </button>
+        </section>
+
+        <section className="period-main-card">
+          <div className="period-field-section">
+            <p className="period-field-label">Pain Helper</p>
+            <p className="period-field-subtext" style={{fontSize: '14px', color:'#6b6b6b', marginBottom:'12px'}}>
+              How is your pain feeling right now?
+            </p>
+            <div className="period-flow-row">
+              <button
+                 type="button"
+                 className={`period-flow-pill ${painLevel==='mild'?'period-flow-pill-selected':''}`}
+                 onClick={()=>setPainLevel('mild')}
+              >
+                <span className="period-flow-emoji">😐</span>
+                Mild
+              </button>
+              <button
+                 type="button"
+                 className={`period-flow-pill ${painLevel==='medium'?'period-flow-pill-selected':''}`}
+                 onClick={()=>{
+                   setPainLevel('medium');
+                   const b = checkAndUnlockBadge("pain_helper");
+                   if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
+                 }}
+              >
+                <span className="period-flow-emoji">😣</span>
+                Medium
+              </button>
+              <button
+                 type="button"
+                 className={`period-flow-pill ${painLevel==='severe'?'period-flow-pill-selected':''}`}
+                 onClick={()=>{
+                   setPainLevel('severe');
+                   const b = checkAndUnlockBadge("pain_helper");
+                   if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
+                 }}
+              >
+                <span className="period-flow-emoji">😭</span>
+                Severe
+              </button>
+            </div>
+
+            {painLevel && (
+               <div className="pain-tips-box" style={{marginTop:'16px', padding:'16px', backgroundColor:'rgba(255, 255, 255, 0.6)', borderRadius:'12px', border: '1px dashed #d85c75'}}>
+                  <p style={{fontWeight:'bold', marginBottom:'8px', color:'#d85c75'}}>
+                    {painLevel === 'mild' && "Gentle Care Tips 🌸"}
+                    {painLevel === 'medium' && "Comfort Suggestions 🧣"}
+                    {painLevel === 'severe' && "Urgent Comfort Needed 💜"}
+                  </p>
+                  <ul style={{textAlign:'left', paddingLeft:'20px', margin:0, fontSize:'14px', lineHeight:'1.5', color:'#444'}}>
+                    {PAIN_TIPS[painLevel].map((tip, i) => (
+                      <li key={i} style={{marginBottom:'4px'}}>{tip}</li>
+                    ))}
+                  </ul>
+                  {painLevel === 'severe' && (
+                     <div style={{marginTop:'12px', fontSize:'13px', fontStyle:'italic', color:'#6b6b6b'}}>
+                        "Rest is okay. You are not being lazy, you are healing." 💗
+                     </div>
+                  )}
+                  <div style={{marginTop:'12px'}}>
+                     <button 
+                       onClick={() => navigate('/mood')}
+                       style={{background:'none', border:'none', color:'#d85c75', textDecoration:'underline', fontSize:'13px', cursor:'pointer'}}
+                     >
+                       Go to Comfort Zone for breathing & music &rarr;
+                     </button>
+                  </div>
+               </div>
+            )}
+          </div>
         </section>
 
         {saved && (
@@ -281,7 +349,6 @@ export default function Period() {
                   return (
                     <li key={`${cycle.startDate}-${idx}`}>
                       <span className="period-history-date">{label}</span>
-                      <span className="period-history-flow">{cycle.flowType}</span>
                     </li>
                   );
                 })}

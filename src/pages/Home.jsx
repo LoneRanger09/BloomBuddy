@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "../components/BottomNav";
+import { checkAndUnlockBadge, getGamificationData, BADGES } from "../utils/gamification";
 
 const LAST_MOOD_KEY = "bloombuddy_last_mood_v1";
 const MOOD_HISTORY_KEY = "bloombuddy_moods_v1";
@@ -8,10 +9,10 @@ const PERIOD_STORAGE_KEY = "bloombuddy_period_v1";
 const CYCLES_KEY = "bloombuddy_cycles_v1";
 
 const MOOD_AFFIRMATIONS = {
-  happy: "Your smile is your superpower today 💛",
-  meh: "It’s okay to have soft, quiet days too 💗",
-  crampy: "Your body is working hard. Rest is productive 💜",
-  calm: "Staying gentle and steady is a strength 🌸",
+  sad: "It’s okay to feel this way. Let it out, then let it go 💙",
+  angry: "Take a deep breath. You are safe, and this feeling will pass ❤️",
+  tired: "Rest is not lazy. It’s necessary. Be gentle with yourself 💜",
+  calm: "Enjoy this peace. You deserve this moment of softness 🌸",
 };
 
 const DAILY_KIND_TIPS = [
@@ -40,20 +41,48 @@ function Home() {
   const [periodMessage, setPeriodMessage] = useState("");
   const [moodSummary, setMoodSummary] = useState("");
   const [reminderText, setReminderText] = useState("");
+  const [newBadge, setNewBadge] = useState(null);
+  const [viewBadge, setViewBadge] = useState(null);
+  const [myBadges, setMyBadges] = useState([]);
+  const [streak, setStreak] = useState(0);
 
   const moods = [
-    { id: "happy", emoji: "🙂" },
-    { id: "meh", emoji: "😕" },
-    { id: "crampy", emoji: "😣" },
-    { id: "calm", emoji: "😌" },
+    { id: "sad", emoji: "😭", color: "#E3F2FD", label: "Sad" },
+    { id: "angry", emoji: "😡", color: "#FFCDD2", label: "Angry" },
+    { id: "tired", emoji: "😴", color: "#E1BEE7", label: "Tired" },
+    { id: "calm", emoji: "🌸", color: "#C8E6C9", label: "Calm" },
   ];
+
+  useEffect(() => {
+    const data = getGamificationData();
+    setMyBadges(data.badges || []);
+    setStreak(data.streaks?.mood || 0);
+  }, []);
+
+  // Auto-dismiss new badge alert after 4 seconds
+  useEffect(() => {
+    if (newBadge) {
+      const timer = setTimeout(() => {
+        setNewBadge(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [newBadge]);
 
   useEffect(() => {
     if (!selectedMood) return;
 
+    const b = checkAndUnlockBadge("mood", { moodId: selectedMood });
+    if (b) setNewBadge(b);
+    
+    // refresh
+    const data = getGamificationData();
+    setMyBadges(data.badges || []);
+    setStreak(data.streaks?.mood || 0);
+
     const timer = setTimeout(() => {
       navigate("/mood");
-    }, 1100);
+    }, 2000); // give a bit more time to see Badge alert if any
 
     return () => clearTimeout(timer);
   }, [selectedMood, navigate]);
@@ -104,7 +133,7 @@ function Home() {
       });
       if (recent.length === 0) return;
 
-      const counts = { happy: 0, meh: 0, crampy: 0, calm: 0 };
+      const counts = { sad: 0, angry: 0, tired: 0, calm: 0 };
       recent.forEach((r) => {
         if (counts[r.id] != null) counts[r.id] += 1;
       });
@@ -121,14 +150,14 @@ function Home() {
       if (!topMood || topCount === 0) return;
 
       let summary;
-      if (topMood === "happy") {
-        summary = "This week had lots of bright, happy moments 💛";
-      } else if (topMood === "calm") {
+      if (topMood === "calm") {
         summary = "Many calm, gentle days this week 🌸";
-      } else if (topMood === "meh") {
-        summary = "Quite a few 'meh' days—soft days are still okay 💗";
-      } else if (topMood === "crampy") {
-        summary = "Your body has been working hard. Extra rest is deserved 💜";
+      } else if (topMood === "sad") {
+        summary = "It's been a tough week. I'm sending you extra hugs 💙";
+      } else if (topMood === "angry") {
+        summary = "Feelings were big this week. I hope you found some release ❤️";
+      } else if (topMood === "tired") {
+        summary = "You've been tired lately. Please prioritize your rest 💜";
       }
 
       if (summary) setMoodSummary(summary);
@@ -296,9 +325,14 @@ function Home() {
                     ? "mood-emoji mood-emoji-selected"
                     : "mood-emoji"
                 }
+                style={{
+                  backgroundColor: selectedMood === mood.id ? mood.color : "transparent",
+                  border: selectedMood === mood.id ? `2px solid ${mood.color}` : "1px dashed #eee"
+                }}
                 aria-label={mood.id}
               >
                 {mood.emoji}
+                <span style={{display: 'block', fontSize: '10px', marginTop: '4px', color: '#555'}}>{mood.label}</span>
               </button>
             ))}
           </div>
@@ -344,6 +378,95 @@ function Home() {
             <p className="daily-title">Gentle Reminder</p>
             <p className="daily-text">{reminderText}</p>
           </section>
+        )}
+
+        {/* Gamification / Profile Section */}
+        <section className="daily-card" style={{marginTop:'16px'}}>
+           <p className="daily-title">Your Growth 🌱</p>
+           <p className="daily-text" style={{fontSize:'13px', color:'#666'}}>
+             Daily Mood Streak: <span style={{fontWeight:'bold', color:'#FF7043'}}>{streak} Days 🔥</span>
+           </p>
+           <p style={{fontSize:'11px', color:'#888', fontStyle:'italic', marginTop:'4px', marginBottom:'12px'}}>
+             Log your mood every day to keep the streak going!
+           </p>
+           
+           <div style={{display:'flex', gap:'8px', marginTop:'12px', flexWrap:'wrap'}}>
+             {myBadges.length === 0 && <span style={{fontSize:'12px', color:'#999'}}>Badges will appear here as you grow...</span>}
+             {myBadges.map(badgeId => {
+                 const b = BADGES.find(x => x.id === badgeId);
+                 if (!b) return null;
+                 return (
+                   <div 
+                     key={badgeId} 
+                     title={b.desc} 
+                     onClick={() => setViewBadge(b)}
+                     style={{
+                       width:'40px', height:'40px', backgroundColor:'#fff', borderRadius:'50%', 
+                       display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px',
+                       boxShadow:'0 2px 4px rgba(0,0,0,0.1)', cursor: 'pointer', transition: 'transform 0.1s'
+                     }}
+                     onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.9)'}
+                     onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                   >
+                     {b.emoji}
+                   </div>
+                 )
+             })}
+           </div>
+        </section>
+
+        {/* View Badge Details Modal */}
+        {viewBadge && (
+          <div style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 999
+          }} onClick={() => setViewBadge(null)}>
+             <div style={{
+               backgroundColor: '#fff', padding: '24px', borderRadius: '16px', textAlign: 'center',
+               width: '80%', maxWidth: '300px', animation: 'popIn 0.2s ease-out', position: 'relative'
+             }} onClick={e => e.stopPropagation()}>
+                <button 
+                  onClick={() => setViewBadge(null)}
+                  style={{
+                    position: 'absolute', top: '10px', right: '10px', background: 'none', border: 'none', 
+                    fontSize: '20px', color: '#999', cursor: 'pointer'
+                  }}
+                >
+                  ✕
+                </button>
+                <div style={{fontSize: '48px', marginBottom: '8px'}}>{viewBadge.emoji}</div>
+                <h3 style={{margin: '0 0 8px 0', color: '#333'}}>{viewBadge.title}</h3>
+                <p style={{margin: '0 0 16px 0', fontSize: '14px', color: '#666'}}>{viewBadge.desc}</p>
+             </div>
+          </div>
+        )}
+
+        {newBadge && (
+          <div style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 999
+          }}>
+             <div style={{
+               backgroundColor: '#fff', padding: '24px', borderRadius: '16px', textAlign: 'center',
+               width: '80%', maxWidth: '300px', animation: 'popIn 0.3s ease-out'
+             }}>
+                <div style={{fontSize: '48px', marginBottom: '8px'}}>{newBadge.emoji}</div>
+                <h3 style={{margin: '0 0 8px 0', color: '#333'}}>New Badge!</h3>
+                <p style={{margin: '0 0 16px 0', fontSize: '18px', fontWeight: 'bold', color: '#d85c75'}}>{newBadge.title}</p>
+                <p style={{margin: '0 0 16px 0', fontSize: '14px', color: '#666'}}>{newBadge.desc}</p>
+                <button 
+                  onClick={() => setNewBadge(null)}
+                  style={{
+                    backgroundColor: '#d85c75', color: '#fff', border: 'none', 
+                    padding: '8px 24px', borderRadius: '24px', fontSize: '14px', fontWeight: 'bold'
+                  }}
+                >
+                  Yay!
+                </button>
+             </div>
+          </div>
         )}
 
         <BottomNav />

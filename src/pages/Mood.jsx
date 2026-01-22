@@ -4,31 +4,20 @@ import BottomNav from "../components/BottomNav";
 import TeddyHug from "../components/TeddyHug";
 import moonImg from "../assets/icons/moon.png";
 import { getRandomHugMessage } from "../utils/hugs";
+import { checkAndUnlockBadge } from "../utils/gamification";
 
 const LAST_MOOD_KEY = "bloombuddy_last_mood_v1";
 
 const MOOD_COMFORT_MESSAGES = {
-  happy: "You chose happy earlier—let's keep that soft glow going 💛",
-  meh: "You marked a meh mood. Slow, cozy moments are enough today 💗",
-  crampy: "Cramps are rough. You're still brave for being here today 💜",
+  sad: "I'm sorry you're feeling sad. Let's wrap you in a soft mental blanket 💙",
+  angry: "Anger is valid. Breathe it out, or let it be. You are safe ❤️",
+  tired: "You've been doing so much. It's time to rest and recharge 💜",
   calm: "Calm is a gift. Breathe in this gentle moment 🌸",
 };
 
 // Mood-based soft music suggestions
 const MOOD_PLAYLISTS = {
-  happy: [
-    {
-      id: "calm-cozy",
-      label: "Calm & Cozy (Spotify)",
-      url: "https://open.spotify.com/playlist/37i9dQZF1DX3PIPIT6lEg5",
-    },
-    {
-      id: "happy-lofi",
-      label: "Soft Happy Lofi (Spotify)",
-      url: "https://open.spotify.com/playlist/37i9dQZF1DXdPec7aLTmlC",
-    },
-  ],
-  meh: [
+  sad: [
     {
       id: "gentle-focus",
       label: "Gentle Background Focus (Spotify)",
@@ -40,7 +29,19 @@ const MOOD_PLAYLISTS = {
       url: "https://www.youtube.com/watch?v=1ZYbU82GVz4",
     },
   ],
-  crampy: [
+  angry: [
+    {
+      id: "calm-cozy",
+      label: "Deep Calm & Release (Spotify)",
+      url: "https://open.spotify.com/playlist/37i9dQZF1DX3PIPIT6lEg5",
+    },
+    {
+      id: "rain-sounds",
+      label: "Rain Sounds for Peace (YouTube)",
+      url: "https://www.youtube.com/watch?v=mPZkdNFkNps",
+    },
+  ],
+  tired: [
     {
       id: "crampy-sleep",
       label: "Extra-Soft Sleep Sounds (YouTube)",
@@ -48,7 +49,7 @@ const MOOD_PLAYLISTS = {
     },
     {
       id: "period-comfort",
-      label: "Period Comfort & Calm (Spotify)",
+      label: "Rest & Recovery (Spotify)",
       url: "https://open.spotify.com/playlist/37i9dQZF1DWZUTt0fNaCPB",
     },
   ],
@@ -90,6 +91,9 @@ export default function Mood() {
         clearInterval(interval);
         setBreathingActive(false);
         setBreathingStep(0);
+        
+        const b = checkAndUnlockBadge("breathing");
+        if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
         return;
       }
       setBreathingStep(step % breathingScript.length);
@@ -123,6 +127,8 @@ export default function Mood() {
 
   function startBreathing() {
     setBreathingActive(true);
+    const b = checkAndUnlockBadge("breathing");
+    if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
   }
 
   function handleHug() {
@@ -132,6 +138,9 @@ export default function Mood() {
       setHugMessage("");
       setShowTeddy(false);
     }, 6000);
+
+    const b = checkAndUnlockBadge("hug");
+    if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
   }
 
   const breathingLabel = breathingActive

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import BottomNav from '../components/BottomNav'
+import { checkAndUnlockBadge } from "../utils/gamification";
 
 const JOURNALS_KEY = 'bloombuddy_journals_v1'
 const PIN_KEY = 'bloombuddy_pin_v1'
@@ -7,8 +8,11 @@ const PIN_KEY = 'bloombuddy_pin_v1'
 export default function Comfort(){
   const [title, setTitle] = useState('')
   const [entry, setEntry] = useState('')
+  const [currentSticker, setCurrentSticker] = useState(null)
   const [saved, setSaved] = useState(false)
   const [journals, setJournals] = useState([])
+
+  const STICKERS = ["😭", "😡", "😴", "🌸", "🌟", "🐱", "💖", "🧸", "🍪", "☕", "🌧️", "🌈"];
   const [editingId, setEditingId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
 
@@ -47,7 +51,7 @@ export default function Comfort(){
 
     if (editingId != null) {
       const next = journals.map(j =>
-        j.id === editingId ? { ...j, title, text: entry, updatedAt: now.toISOString() } : j
+        j.id === editingId ? { ...j, title, text: entry, sticker: currentSticker, updatedAt: now.toISOString() } : j
       )
       persistJournals(next)
       setEditingId(null)
@@ -56,6 +60,7 @@ export default function Comfort(){
         id: Date.now(),
         title: title || '',
         text: entry,
+        sticker: currentSticker,
         createdAt: now.toISOString(),
         locked: false,
       }
@@ -66,8 +71,12 @@ export default function Comfort(){
     // clear inputs after saving
     setTitle('')
     setEntry('')
+    setCurrentSticker(null)
     setSaved(true)
     setTimeout(() => setSaved(false), 20000)
+
+    const b = checkAndUnlockBadge("journal", { hasSticker: !!currentSticker, text: entry });
+    if (b) alert(`New Badge Unlocked: ${b.emoji} ${b.title}\n${b.desc}`);
   }
 
   const handleEdit = (journal) => {
@@ -90,6 +99,7 @@ export default function Comfort(){
     }
     setEntry(journal.text || '')
     setTitle(journal.title || '')
+    setCurrentSticker(journal.sticker || null)
     setEditingId(journal.id)
   }
 
@@ -178,6 +188,31 @@ export default function Comfort(){
             value={entry}
             onChange={(e) => setEntry(e.target.value)}
           />
+          
+          <div style={{ marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {STICKERS.map(s => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setCurrentSticker(s === currentSticker ? null : s)}
+                style={{
+                  background: currentSticker === s ? '#ffe9d1' : 'transparent',
+                  border: currentSticker === s ? '2px solid #ffb7b2' : '1px dashed #ddd',
+                  borderRadius: '50%',
+                  width: '32px',
+                  height: '32px',
+                  fontSize: '18px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
           <span className="journal-page-pen">🖊️</span>
           <span className="journal-page-corner-deco">💗 🌸</span>
         </div>
@@ -210,7 +245,7 @@ export default function Comfort(){
               return (
                 <article key={j.id} className="journal-page-list-item">
                   <div className="journal-page-list-main">
-                    <span className="journal-page-list-heart">💗</span>
+                    <span className="journal-page-list-heart">{j.sticker || '💗'}</span>
                     <div className="journal-page-list-text">
                       <p className="journal-page-list-title">{j.title || 'Untitled note'}</p>
                       {j.locked && (
