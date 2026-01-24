@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "../components/BottomNav";
 import { checkAndUnlockBadge, getGamificationData, BADGES } from "../utils/gamification";
 
 const LAST_MOOD_KEY = "bloombuddy_last_mood_v1";
@@ -469,7 +468,6 @@ function Home() {
           </div>
         )}
 
-        <BottomNav />
       </div>
     </div>
   );

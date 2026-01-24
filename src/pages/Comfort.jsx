@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import BottomNav from '../components/BottomNav'
 import { checkAndUnlockBadge } from "../utils/gamification";
 
 const JOURNALS_KEY = 'bloombuddy_journals_v1'
@@ -282,7 +281,6 @@ export default function Comfort(){
           </div>
         </div>
 
-        <BottomNav />
       </div>
     </div>
   )

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "../components/BottomNav";
 import TeddyHug from "../components/TeddyHug";
 import moonImg from "../assets/icons/moon.png";
 import { getRandomHugMessage } from "../utils/hugs";
@@ -261,8 +260,6 @@ export default function Mood() {
           onClose={() => setShowTeddy(false)}
           message={hugMessage}
         />
-
-        <BottomNav />
       </div>
     </div>
   );

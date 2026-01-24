@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import BottomNav from '../components/BottomNav'
 import TeddyHug from '../components/TeddyHug'
 import { getRandomHugMessage } from '../utils/hugs'
 
@@ -273,7 +272,6 @@ export default function Privacy(){
           message={hugMessage}
         />
 
-        <BottomNav />
       </div>
     </div>
   )

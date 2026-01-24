@@ -21,6 +21,8 @@ export default function BottomNav(){
   }
 
   return (
+    <>
+    <div className="bottom-nav-spacer" />
     <nav className="home-bottom-nav">
       <button
         type="button"
@@ -63,6 +65,7 @@ export default function BottomNav(){
         <span className="nav-label">Privacy</span>
       </button>
     </nav>
+    </>
   )
 }
 

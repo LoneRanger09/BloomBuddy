@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import BottomNav from "../components/BottomNav";
 import { getBloomAIResponse } from "../utils/aiClient";
 import { checkAndUnlockBadge } from "../utils/gamification";
 
@@ -189,10 +188,6 @@ const AI = () => {
           </svg>
         </button>
       </div>
-
-
-
-      <BottomNav />
     </div>
   );
 };

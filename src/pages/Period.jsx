@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "../components/BottomNav";
 import heartImg from "../assets/icons/heart.png";
 import { checkAndUnlockBadge } from "../utils/gamification";
 
@@ -366,8 +365,6 @@ export default function Period() {
             <span className="period-support-flowers">🌼 🌸</span>
           </div>
         </section>
-
-        <BottomNav />
       </div>
     </div>
   );
